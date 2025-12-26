@@ -18,7 +18,10 @@ import { AddIncomeScreen } from './src/screens/AddIncomeModal';
 import { ExpensesScreen } from './src/screens/ExpensesScreen';
 import { AddExpenseScreen } from './src/screens/AddExpenseModal';
 import { SavingsScreen } from './src/screens/SavingsScreen';
+import { AddSavingsGoalScreen } from './src/screens/AddSavingsGoalModal';
 import { CreditScreen } from './src/screens/CreditScreen';
+import { AddDebtScreen } from './src/screens/AddDebtModal';
+import { CreditHabitsScreen } from './src/screens/CreditHabitsScreen';
 import { LoansScreen } from './src/screens/LoansScreen';
 
 const Stack = createStackNavigator();
@@ -108,6 +111,9 @@ const AppStack = () => {
       <Stack.Screen name="Loans" component={LoansScreen} options={{ title: 'Loan Calculator' }} />
       <Stack.Screen name="AddIncome" component={AddIncomeScreen} options={{ title: 'Add Income' }} />
       <Stack.Screen name="AddExpense" component={AddExpenseScreen} options={{ title: 'Add Expense' }} />
+      <Stack.Screen name="AddSavingsGoal" component={AddSavingsGoalScreen} options={{ title: 'Create Goal' }} />
+      <Stack.Screen name="AddDebt" component={AddDebtScreen} options={{ title: 'Add Debt' }} />
+      <Stack.Screen name="CreditHabits" component={CreditHabitsScreen} options={{ title: 'Credit Habits' }} />
     </Stack.Navigator>
   );
 };
