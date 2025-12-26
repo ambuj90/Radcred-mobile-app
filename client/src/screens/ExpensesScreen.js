@@ -1,140 +1,240 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, FlatList, RefreshControl, Alert } from 'react-native';
+import React, { useState, useEffect, useCallback } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, Alert, ScrollView } from 'react-native';
 import { colors } from '../styles/colors';
 import { theme } from '../styles/theme';
 import { Card } from '../components/Card';
-import { Button } from '../components/Button';
-import { LoadingSpinner } from '../components/LoadingSpinner';
+import { TransactionList } from '../components/TransactionList';
 import { formatCurrency } from '../utils/formatCurrency';
-import { getRelativeTime } from '../utils/formatDate';
 import { expenseApi } from '../api/expenseApi';
+
+const CATEGORY_GROUPS = [
+  { key: 'all', label: 'All', icon: '📊' },
+  { key: 'HOUSING', label: 'Housing', icon: '🏠' },
+  { key: 'UTILITIES', label: 'Utilities', icon: '💡' },
+  { key: 'TRANSPORT', label: 'Transport', icon: '🚗' },
+  { key: 'FOOD', label: 'Food', icon: '🍔' },
+  { key: 'HEALTHCARE', label: 'Healthcare', icon: '🏥' },
+  { key: 'SHOPPING', label: 'Shopping', icon: '🛍️' },
+  { key: 'ENTERTAINMENT', label: 'Entertainment', icon: '🎬' }
+];
 
 export const ExpensesScreen = ({ navigation }) => {
   const [expenses, setExpenses] = useState([]);
   const [summary, setSummary] = useState(null);
+  const [categoryBreakdown, setCategoryBreakdown] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const [selectedFilter, setSelectedFilter] = useState('all');
 
-  const loadData = async () => {
+  const loadData = useCallback(async (pageNum = 1, append = false) => {
     try {
       const now = new Date();
-      const [expensesData, summaryData] = await Promise.all([
-        expenseApi.getExpenses({ page: 1, limit: 50 }),
-        expenseApi.getSummary(now.getMonth() + 1, now.getFullYear())
+      const params = {
+        page: pageNum,
+        limit: 20,
+        ...(selectedFilter !== 'all' && { categoryGroup: selectedFilter })
+      };
+
+      const [expensesData, summaryData, breakdownData] = await Promise.all([
+        expenseApi.getExpenses(params),
+        pageNum === 1 ? expenseApi.getSummary(now.getMonth() + 1, now.getFullYear()) : Promise.resolve(null),
+        pageNum === 1 ? expenseApi.getByCategory(now.getMonth() + 1, now.getFullYear()) : Promise.resolve(null)
       ]);
-      setExpenses(expensesData.expenses || []);
-      setSummary(summaryData.summary);
+
+      const newExpenses = expensesData.expenses || [];
+      
+      if (append) {
+        setExpenses(prev => [...prev, ...newExpenses]);
+      } else {
+        setExpenses(newExpenses);
+      }
+
+      if (summaryData?.summary) {
+        setSummary(summaryData.summary);
+      }
+
+      if (breakdownData?.breakdown) {
+        setCategoryBreakdown(breakdownData.breakdown);
+      }
+
+      setHasMore(newExpenses.length === 20);
+      setPage(pageNum);
     } catch (error) {
       console.error('Load expenses error:', error);
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  };
+  }, [selectedFilter]);
 
   useEffect(() => {
-    loadData();
-  }, []);
+    setLoading(true);
+    loadData(1);
+  }, [selectedFilter]);
+
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('focus', () => {
+      loadData(1);
+    });
+    return unsubscribe;
+  }, [navigation, loadData]);
 
   const onRefresh = () => {
     setRefreshing(true);
-    loadData();
+    loadData(1);
   };
 
-  const getCategoryIcon = (category) => {
-    const icons = {
-      HOUSING: '🏠',
-      UTILITIES: '💡',
-      TRANSPORT: '🚗',
-      FOOD: '🍔',
-      HEALTHCARE: '🏥',
-      INSURANCE: '🛡️',
-      FINANCIAL: '💳',
-      SHOPPING: '🛍️',
-      ENTERTAINMENT: '🎬',
-      SUBSCRIPTIONS: '📱',
-      PERSONAL: '✨',
-      PETS: '🐕',
-      GIVING: '❤️',
-      OTHER: '📦'
-    };
-    const group = category?.split('_')[0];
-    return icons[group] || '📦';
+  const loadMore = () => {
+    if (!loading && hasMore) {
+      loadData(page + 1, true);
+    }
   };
 
-  const renderItem = ({ item }) => (
-    <Card style={styles.expenseCard}>
-      <View style={styles.expenseHeader}>
-        <View style={styles.expenseLeft}>
-          <Text style={styles.categoryIcon}>{getCategoryIcon(item.category)}</Text>
-          <View>
-            <Text style={styles.expenseCategory}>{item.category.replace(/_/g, ' ')}</Text>
-            <Text style={styles.expenseDate}>{getRelativeTime(item.date)}</Text>
-          </View>
-        </View>
-        <Text style={styles.expenseAmount}>{formatCurrency(item.amount)}</Text>
-      </View>
-      {item.description && (
-        <Text style={styles.expenseDescription}>{item.description}</Text>
-      )}
-      <View style={styles.badges}>
-        {item.isEssential && (
-          <View style={[styles.badge, styles.essentialBadge]}>
-            <Text style={styles.badgeText}>Essential</Text>
-          </View>
-        )}
-        {item.paymentMethod && (
-          <View style={styles.badge}>
-            <Text style={styles.badgeText}>{item.paymentMethod.replace(/_/g, ' ')}</Text>
-          </View>
-        )}
-      </View>
-    </Card>
-  );
+  const handleDelete = async (item) => {
+    Alert.alert(
+      'Delete Expense',
+      `Are you sure you want to delete this ${formatCurrency(item.amount)} expense?`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await expenseApi.deleteExpense(item._id);
+              loadData(1);
+            } catch (error) {
+              Alert.alert('Error', 'Failed to delete expense');
+            }
+          }
+        }
+      ]
+    );
+  };
 
-  if (loading) {
-    return <LoadingSpinner fullScreen text="Loading expenses..." />;
-  }
+  const handleItemPress = (item) => {
+    Alert.alert(
+      'Expense Details',
+      `Category: ${item.category?.replace(/_/g, ' ')}\nAmount: ${formatCurrency(item.amount)}\nDescription: ${item.description || 'N/A'}\nPayment: ${item.paymentMethod?.replace(/_/g, ' ') || 'N/A'}`,
+      [
+        { text: 'Close' },
+        { text: 'Delete', style: 'destructive', onPress: () => handleDelete(item) }
+      ]
+    );
+  };
 
-  return (
-    <View style={styles.container}>
+  const topCategories = categoryBreakdown
+    .sort((a, b) => b.amount - a.amount)
+    .slice(0, 5);
+
+  const ListHeader = () => (
+    <View>
       {summary && (
         <View style={styles.summaryContainer}>
           <Card style={styles.summaryCard}>
             <Text style={styles.summaryLabel}>This Month's Expenses</Text>
-            <Text style={styles.summaryAmount}>{formatCurrency(summary.total)}</Text>
+            <Text style={styles.summaryAmount}>{formatCurrency(summary.total || 0)}</Text>
             <View style={styles.summaryBreakdown}>
               <View style={styles.breakdownItem}>
+                <Text style={styles.breakdownValue}>{formatCurrency(summary.essential || 0)}</Text>
                 <Text style={styles.breakdownLabel}>Essential</Text>
-                <Text style={styles.breakdownValue}>{formatCurrency(summary.essential)}</Text>
               </View>
+              <View style={styles.breakdownDivider} />
               <View style={styles.breakdownItem}>
+                <Text style={styles.breakdownValue}>{formatCurrency(summary.nonEssential || 0)}</Text>
                 <Text style={styles.breakdownLabel}>Non-Essential</Text>
-                <Text style={styles.breakdownValue}>{formatCurrency(summary.nonEssential)}</Text>
               </View>
             </View>
           </Card>
         </View>
       )}
 
-      <FlatList
+      {topCategories.length > 0 && (
+        <View style={styles.chartContainer}>
+          <Text style={styles.chartTitle}>Top Categories</Text>
+          {topCategories.map((cat, index) => {
+            const maxAmount = topCategories[0]?.amount || 1;
+            const percentage = (cat.amount / maxAmount) * 100;
+            
+            return (
+              <View key={cat.category || index} style={styles.categoryBar}>
+                <View style={styles.categoryInfo}>
+                  <Text style={styles.categoryName}>
+                    {cat.category?.replace(/_/g, ' ') || 'Other'}
+                  </Text>
+                  <Text style={styles.categoryAmount}>{formatCurrency(cat.amount)}</Text>
+                </View>
+                <View style={styles.barContainer}>
+                  <View 
+                    style={[
+                      styles.barFill, 
+                      { 
+                        width: `${percentage}%`,
+                        backgroundColor: index === 0 ? colors.expense : 
+                                        index === 1 ? colors.warning : 
+                                        colors.primary
+                      }
+                    ]} 
+                  />
+                </View>
+              </View>
+            );
+          })}
+        </View>
+      )}
+
+      <View style={styles.filterContainer}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          {CATEGORY_GROUPS.map(filter => (
+            <TouchableOpacity
+              key={filter.key}
+              style={[
+                styles.filterChip,
+                selectedFilter === filter.key && styles.filterChipActive
+              ]}
+              onPress={() => setSelectedFilter(filter.key)}
+            >
+              <Text style={styles.filterIcon}>{filter.icon}</Text>
+              <Text style={[
+                styles.filterChipText,
+                selectedFilter === filter.key && styles.filterChipTextActive
+              ]}>
+                {filter.label}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      </View>
+
+      <Text style={styles.sectionTitle}>Recent Expenses</Text>
+    </View>
+  );
+
+  return (
+    <View style={styles.container}>
+      <TransactionList
         data={expenses}
-        keyExtractor={(item) => item._id}
-        renderItem={renderItem}
-        contentContainerStyle={styles.listContent}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-        ListEmptyComponent={
-          <View style={styles.empty}>
-            <Text style={styles.emptyIcon}>💳</Text>
-            <Text style={styles.emptyText}>No expenses yet</Text>
-            <Text style={styles.emptySubtext}>Track your spending to see insights</Text>
-          </View>
-        }
+        type="expense"
+        loading={loading}
+        refreshing={refreshing}
+        onRefresh={onRefresh}
+        onEndReached={loadMore}
+        onItemPress={handleItemPress}
+        onDeleteItem={handleDelete}
+        hasMore={hasMore}
+        ListHeaderComponent={ListHeader}
       />
 
-      <View style={styles.fab}>
-        <Button title="+ Add Expense" variant="danger" onPress={() => {}} />
-      </View>
+      <TouchableOpacity
+        style={styles.fab}
+        onPress={() => navigation.navigate('AddExpense')}
+        activeOpacity={0.8}
+      >
+        <Text style={styles.fabIcon}>+</Text>
+        <Text style={styles.fabText}>Add Expense</Text>
+      </TouchableOpacity>
     </View>
   );
 };
@@ -166,105 +266,130 @@ const styles = StyleSheet.create({
   },
   summaryBreakdown: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
+    justifyContent: 'center',
+    alignItems: 'center',
     marginTop: theme.spacing.sm
   },
   breakdownItem: {
-    alignItems: 'center'
+    alignItems: 'center',
+    paddingHorizontal: theme.spacing.lg
   },
-  breakdownLabel: {
-    fontSize: theme.fontSize.xs,
-    color: colors.textWhite,
-    opacity: 0.8
+  breakdownDivider: {
+    width: 1,
+    height: 30,
+    backgroundColor: colors.textWhite,
+    opacity: 0.3
   },
   breakdownValue: {
     fontSize: theme.fontSize.md,
     fontWeight: theme.fontWeight.semibold,
     color: colors.textWhite
   },
-  listContent: {
-    padding: theme.spacing.md
+  breakdownLabel: {
+    fontSize: theme.fontSize.xs,
+    color: colors.textWhite,
+    opacity: 0.8
   },
-  expenseCard: {
-    marginBottom: theme.spacing.sm
+  chartContainer: {
+    padding: theme.spacing.md,
+    backgroundColor: colors.surface,
+    margin: theme.spacing.md,
+    marginBottom: 0,
+    borderRadius: theme.borderRadius.lg
   },
-  expenseHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start'
-  },
-  expenseLeft: {
-    flexDirection: 'row',
-    alignItems: 'center'
-  },
-  categoryIcon: {
-    fontSize: 24,
-    marginRight: theme.spacing.sm
-  },
-  expenseCategory: {
+  chartTitle: {
     fontSize: theme.fontSize.md,
     fontWeight: theme.fontWeight.semibold,
     color: colors.textPrimary,
-    textTransform: 'capitalize'
-  },
-  expenseDate: {
-    fontSize: theme.fontSize.sm,
-    color: colors.textSecondary,
-    marginTop: 2
-  },
-  expenseAmount: {
-    fontSize: theme.fontSize.lg,
-    fontWeight: theme.fontWeight.bold,
-    color: colors.expense
-  },
-  expenseDescription: {
-    fontSize: theme.fontSize.sm,
-    color: colors.textSecondary,
-    marginTop: theme.spacing.sm,
-    marginLeft: 36
-  },
-  badges: {
-    flexDirection: 'row',
-    marginTop: theme.spacing.sm,
-    marginLeft: 36,
-    gap: theme.spacing.xs
-  },
-  badge: {
-    backgroundColor: colors.divider,
-    paddingHorizontal: theme.spacing.sm,
-    paddingVertical: 2,
-    borderRadius: theme.borderRadius.sm
-  },
-  essentialBadge: {
-    backgroundColor: colors.primary + '20'
-  },
-  badgeText: {
-    fontSize: theme.fontSize.xs,
-    color: colors.textSecondary,
-    textTransform: 'capitalize'
-  },
-  empty: {
-    alignItems: 'center',
-    paddingVertical: theme.spacing.xxl
-  },
-  emptyIcon: {
-    fontSize: 48,
     marginBottom: theme.spacing.md
   },
-  emptyText: {
-    fontSize: theme.fontSize.lg,
-    fontWeight: theme.fontWeight.semibold,
+  categoryBar: {
+    marginBottom: theme.spacing.sm
+  },
+  categoryInfo: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 4
+  },
+  categoryName: {
+    fontSize: theme.fontSize.sm,
+    color: colors.textSecondary,
+    textTransform: 'capitalize'
+  },
+  categoryAmount: {
+    fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.medium,
     color: colors.textPrimary
   },
-  emptySubtext: {
-    fontSize: theme.fontSize.md,
-    color: colors.textSecondary,
-    marginTop: theme.spacing.xs
+  barContainer: {
+    height: 8,
+    backgroundColor: colors.divider,
+    borderRadius: 4,
+    overflow: 'hidden'
+  },
+  barFill: {
+    height: '100%',
+    borderRadius: 4
+  },
+  filterContainer: {
+    paddingVertical: theme.spacing.md,
+    paddingLeft: theme.spacing.md
+  },
+  filterChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: 6,
+    marginRight: theme.spacing.xs,
+    borderRadius: theme.borderRadius.round,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border
+  },
+  filterChipActive: {
+    backgroundColor: colors.expense,
+    borderColor: colors.expense
+  },
+  filterIcon: {
+    fontSize: 14,
+    marginRight: 4
+  },
+  filterChipText: {
+    fontSize: theme.fontSize.xs,
+    color: colors.textSecondary
+  },
+  filterChipTextActive: {
+    color: colors.textWhite,
+    fontWeight: theme.fontWeight.medium
+  },
+  sectionTitle: {
+    fontSize: theme.fontSize.lg,
+    fontWeight: theme.fontWeight.semibold,
+    color: colors.textPrimary,
+    paddingHorizontal: theme.spacing.md,
+    marginBottom: theme.spacing.sm
   },
   fab: {
     position: 'absolute',
     bottom: theme.spacing.lg,
-    left: theme.spacing.lg,
-    right: theme.spacing.lg
+    right: theme.spacing.md,
+    left: theme.spacing.md,
+    backgroundColor: colors.expense,
+    borderRadius: theme.borderRadius.lg,
+    paddingVertical: theme.spacing.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...theme.shadow.lg
+  },
+  fabIcon: {
+    fontSize: 24,
+    color: colors.textWhite,
+    marginRight: theme.spacing.sm
+  },
+  fabText: {
+    fontSize: theme.fontSize.md,
+    fontWeight: theme.fontWeight.semibold,
+    color: colors.textWhite
   }
 });

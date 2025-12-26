@@ -14,7 +14,9 @@ import { RegisterScreen } from './src/screens/RegisterScreen';
 import { DashboardScreen } from './src/screens/DashboardScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
 import { IncomeScreen } from './src/screens/IncomeScreen';
+import { AddIncomeScreen } from './src/screens/AddIncomeModal';
 import { ExpensesScreen } from './src/screens/ExpensesScreen';
+import { AddExpenseScreen } from './src/screens/AddExpenseModal';
 import { SavingsScreen } from './src/screens/SavingsScreen';
 import { CreditScreen } from './src/screens/CreditScreen';
 import { LoansScreen } from './src/screens/LoansScreen';
@@ -104,6 +106,8 @@ const AppStack = () => {
       />
       <Stack.Screen name="Credit" component={CreditScreen} options={{ title: 'Credit Health' }} />
       <Stack.Screen name="Loans" component={LoansScreen} options={{ title: 'Loan Calculator' }} />
+      <Stack.Screen name="AddIncome" component={AddIncomeScreen} options={{ title: 'Add Income' }} />
+      <Stack.Screen name="AddExpense" component={AddExpenseScreen} options={{ title: 'Add Expense' }} />
     </Stack.Navigator>
   );
 };
