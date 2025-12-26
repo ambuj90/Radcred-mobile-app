@@ -3,6 +3,23 @@
 ## Overview
 A comprehensive personal finance mobile application for US users, built with Express.js backend API and React Native Expo frontend. Features include user authentication, income/expense tracking, 50/30/20 budgeting, savings goals with US retirement accounts (401k, IRA, HSA, 529), debt management, credit health scoring, loan calculators, and AI-powered financial advice.
 
+## Quick Start
+
+### Running the App
+1. Click the **Run** button or use the workflow to start the server
+2. The backend server runs on port 5000 and serves the web app
+3. For mobile development, run `npm run client` separately in shell
+
+### Available Scripts
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start backend server (development) |
+| `npm run server` | Start backend server (production) |
+| `npm run server:dev` | Start backend with nodemon |
+| `npm run client` | Start Expo development server |
+| `npm run client:web` | Start Expo for web browser |
+| `npm run install-all` | Install all dependencies (root + server + client) |
+
 ## Project Structure
 ```
 /
@@ -23,19 +40,13 @@ A comprehensive personal finance mobile application for US users, built with Exp
     ├── babel.config.js
     ├── App.js                # Main entry with navigation
     └── src/
-        ├── screens/          # 9 screens (Login, Register, Dashboard, etc.)
-        ├── components/       # 9 reusable components (Button, Card, etc.)
-        ├── api/              # 8 API modules (auth, income, expense, etc.)
+        ├── screens/          # All app screens
+        ├── components/       # Reusable components
+        ├── api/              # 10 API modules organized by feature
         ├── context/          # AuthContext for auth state
         ├── utils/            # formatCurrency, formatDate, storage
         └── styles/           # colors.js, theme.js
 ```
-
-## Running the App
-- `npm run dev` - Runs the backend server
-- `npm run server` - Runs only the server
-- `npm run client` - Starts Expo development server (run separately)
-- `npm run client:web` - Starts Expo for web
 
 ## Environment Variables
 - `MONGODB_URI` - MongoDB connection string (secret)

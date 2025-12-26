@@ -1,14 +1,16 @@
 {
-  "name": "finance-app",
+  "name": "us-finance-app",
   "version": "1.0.0",
-  "description": "US Personal Finance Mobile App",
+  "description": "US Personal Finance Mobile App with Express.js backend and React Native Expo frontend",
   "private": true,
   "scripts": {
     "dev": "cd server && npm run dev",
-    "server": "cd server && npm run dev",
+    "server": "cd server && npm start",
+    "server:dev": "cd server && npm run dev",
     "client": "cd client && npx expo start",
     "client:web": "cd client && npx expo start --web",
-    "install:all": "npm install && cd server && npm install && cd ../client && npm install"
+    "start": "npm run dev",
+    "install-all": "npm install && cd server && npm install && cd ../client && npm install"
   },
   "devDependencies": {
     "concurrently": "^8.2.2"
