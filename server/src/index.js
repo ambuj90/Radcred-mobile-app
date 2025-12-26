@@ -22,7 +22,7 @@ dotenv.config();
 const app = express();
 
 app.use(cors(corsConfig));
-app.use(express.json({ limit: '10mb' }));
+app.use(express.json({ limit: '1mb' }));
 app.use(rateLimit);
 
 app.use((req, res, next) => {
