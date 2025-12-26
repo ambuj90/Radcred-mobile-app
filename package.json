@@ -10,8 +10,8 @@
     "server": "cd server && npm start",
     "client": "cd client && npx expo start",
     "client:web": "cd client && npx expo start --web",
-    "build": "cd client && npx expo export --platform web",
-    "install-all": "npm install && cd server && npm install && cd ../client && npm install"
+    "build": "npm install --prefix server && npm install --prefix client && npm run build --prefix client",
+    "postinstall": "npm install --prefix server && npm install --prefix client"
   },
   "devDependencies": {
     "concurrently": "^8.2.2"
