@@ -29,5 +29,20 @@ export const userApi = {
   async deleteAccount() {
     const response = await api.delete('/api/users/account');
     return response.data;
+  },
+
+  async getDashboard() {
+    const response = await api.get('/api/users/dashboard');
+    return response.data;
+  },
+
+  async getNotifications() {
+    const response = await api.get('/api/users/notifications');
+    return response.data;
+  },
+
+  async markNotificationRead(id) {
+    const response = await api.put(`/api/users/notifications/${id}/read`);
+    return response.data;
   }
 };

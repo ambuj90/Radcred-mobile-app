@@ -1,10 +1,19 @@
 import axios from 'axios';
 import { storage } from '../utils/storage';
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL || 
-  (typeof window !== 'undefined' && window.location ? 
-    `${window.location.protocol}//${window.location.host}` : 
-    'http://localhost:5000');
+const getBaseUrl = () => {
+  if (process.env.EXPO_PUBLIC_API_URL) {
+    return process.env.EXPO_PUBLIC_API_URL;
+  }
+  
+  if (typeof window !== 'undefined' && window.location) {
+    return `${window.location.protocol}//${window.location.host}`;
+  }
+  
+  return 'http://localhost:5000';
+};
+
+const API_URL = getBaseUrl();
 
 const api = axios.create({
   baseURL: API_URL,
@@ -17,6 +26,11 @@ const api = axios.create({
 
 let isRefreshing = false;
 let failedQueue = [];
+let logoutCallback = null;
+
+export const setLogoutCallback = (callback) => {
+  logoutCallback = callback;
+};
 
 const processQueue = (error, token = null) => {
   failedQueue.forEach(prom => {
@@ -71,6 +85,10 @@ api.interceptors.response.use(
       try {
         await storage.clear();
         processQueue(new Error('Session expired'), null);
+        
+        if (logoutCallback) {
+          logoutCallback();
+        }
       } catch (refreshError) {
         processQueue(refreshError, null);
         return Promise.reject(refreshError);

@@ -38,5 +38,19 @@ export const incomeApi = {
       params: { year }
     });
     return response.data;
+  },
+
+  async getIncomeSummary(month, year) {
+    const response = await api.get('/api/income/summary', {
+      params: { month, year }
+    });
+    return response.data;
+  },
+
+  async getIncomeBySource(month, year) {
+    const response = await api.get('/api/income/by-source', {
+      params: { month, year }
+    });
+    return response.data;
   }
 };
