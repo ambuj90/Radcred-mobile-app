@@ -1,16 +1,15 @@
 {
-  "name": "nodejs",
+  "name": "finance-app",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "US Personal Finance Mobile App",
+  "private": true,
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "server": "cd server && npm run dev",
+    "client": "echo 'Client not yet configured'",
+    "install:all": "npm install && cd server && npm install"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "dependencies": {
-    "@types/node": "^22.13.11",
-    "mongoose": "^9.0.2"
+  "devDependencies": {
+    "concurrently": "^8.2.2"
   }
 }
