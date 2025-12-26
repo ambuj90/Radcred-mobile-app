@@ -11,7 +11,7 @@ channel = "stable-24_11"
 [deployment]
 deploymentTarget = "autoscale"
 ignorePorts = false
-build = ["bash", "-c", "cd server && npm install && cd ../client && npm install && npx expo export --platform web"]
+build = ["bash", "-c", "cd server && npm install && cd .. && cd client && npm install && npx expo export --platform web"]
 run = ["node", "index.js"]
 
 [agent]
