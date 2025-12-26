@@ -36,6 +36,28 @@ app.use((req, res, next) => {
 
 connectDB();
 
+app.get('/', (req, res) => {
+  res.json({
+    name: 'US Personal Finance API',
+    version: '1.0.0',
+    status: 'running',
+    endpoints: {
+      health: '/api/health',
+      auth: '/api/auth',
+      users: '/api/users',
+      income: '/api/income',
+      expenses: '/api/expenses',
+      cashflow: '/api/cashflow',
+      savings: '/api/savings',
+      debts: '/api/debts',
+      credit: '/api/credit',
+      ai: '/api/ai',
+      loans: '/api/loans',
+      ref: '/api/ref'
+    }
+  });
+});
+
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'Server is running', timestamp: new Date().toISOString() });
 });
@@ -58,7 +80,7 @@ app.use((req, res) => {
 
 app.use(errorHandler);
 
-const PORT = process.env.PORT || 3001;
+const PORT = process.env.PORT || 5000;
 
 let server;
 
