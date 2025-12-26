@@ -68,6 +68,10 @@ A comprehensive personal finance mobile application for US users, built with Exp
 - `POST /api/debts` - Add debt
 - `GET /api/credit/risk-score` - Get credit health score
 - `POST /api/loans/emi-calculator` - Loan EMI calculator
+- `POST /api/loans/applications` - Submit loan application
+- `GET /api/loans/applications` - Get user's loan applications
+- `GET /api/loans/applications/:id` - Get specific loan application
+- `PATCH /api/loans/applications/:id/withdraw` - Withdraw loan application
 - `POST /api/ai/budget-advice` - AI budget advice
 
 ## Tech Stack
@@ -80,7 +84,7 @@ A comprehensive personal finance mobile application for US users, built with Exp
 ## Mobile App Features
 - **Auth Stack**: Login, Register screens
 - **Main Tabs**: Dashboard, Income, Expenses, Savings, Profile
-- **Additional Screens**: Credit Health, Loan Calculator
+- **Additional Screens**: Credit Health, Loan Calculator, Loan Application
 - **Components**: Header, BottomNav, Card, Button, Input, CurrencyInput, DatePicker, StateSelect, LoadingSpinner
 
 ## US-Specific Features
@@ -93,6 +97,8 @@ A comprehensive personal finance mobile application for US users, built with Exp
 - US retirement accounts: 401k, IRA, Roth IRA, HSA, 529
 
 ## Recent Changes
+- Dec 26, 2025: Added Loan Application feature similar to radcred.com/apply-loan/ with form for loan type, amount, credit score, employment status, and TCPA consent
+- Dec 26, 2025: Added Apply for Loan buttons to Dashboard Quick Actions and Loan Calculator screen
 - Dec 26, 2025: Fixed React Native Web rendering by adding registerRootComponent(App) to mount app to DOM
 - Dec 26, 2025: Configured Expo static web export for production deployment
 - Dec 26, 2025: Created complete mobile client with all screens and components
