@@ -1,6 +1,11 @@
 import api from './api';
 
 export const aiApi = {
+  async getAdvice(type) {
+    const response = await api.post('/api/ai/advice', { type });
+    return response.data;
+  },
+
   async getBudgetAdvice() {
     const response = await api.post('/api/ai/budget-advice');
     return response.data;

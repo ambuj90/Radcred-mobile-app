@@ -23,6 +23,7 @@ import { CreditScreen } from './src/screens/CreditScreen';
 import { AddDebtScreen } from './src/screens/AddDebtModal';
 import { CreditHabitsScreen } from './src/screens/CreditHabitsScreen';
 import { LoansScreen } from './src/screens/LoansScreen';
+import { AIAdviceScreen } from './src/screens/AIAdviceModal';
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -114,6 +115,7 @@ const AppStack = () => {
       <Stack.Screen name="AddSavingsGoal" component={AddSavingsGoalScreen} options={{ title: 'Create Goal' }} />
       <Stack.Screen name="AddDebt" component={AddDebtScreen} options={{ title: 'Add Debt' }} />
       <Stack.Screen name="CreditHabits" component={CreditHabitsScreen} options={{ title: 'Credit Habits' }} />
+      <Stack.Screen name="AIAdvice" component={AIAdviceScreen} options={{ title: 'AI Advice' }} />
     </Stack.Navigator>
   );
 };
