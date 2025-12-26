@@ -12,9 +12,11 @@ const generateToken = (userId) => {
 
 const register = async (req, res) => {
   try {
-    const { email, password, name, phone, dateOfBirth } = req.body;
+    const { email, password, name, firstName, lastName, phone, dateOfBirth } = req.body;
 
-    if (!email || !password || !name) {
+    const fullName = name || (firstName && lastName ? `${firstName} ${lastName}`.trim() : null);
+
+    if (!email || !password || !fullName) {
       return res.status(400).json({ message: 'Email, password, and name are required' });
     }
 
@@ -42,7 +44,7 @@ const register = async (req, res) => {
     const user = await User.create({
       email,
       password,
-      name,
+      name: fullName,
       phone,
       dateOfBirth,
       agreedToTerms: true,
