@@ -5,7 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Text, View, Platform, StyleSheet } from 'react-native';
+import { Text, View, Platform, StyleSheet, Image } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AuthProvider, useAuth } from './src/context/AuthContext';
@@ -88,6 +88,7 @@ const TabIcon = ({ name, focused }) => {
     Income: '💰',
     Expenses: '💳',
     Savings: '🎯',
+    Apply: '📝',
     Profile: '👤'
   };
   return (
@@ -122,10 +123,23 @@ const MainTabs = () => {
         }
       })}
     >
-      <Tab.Screen name="Dashboard" component={DashboardScreen} />
+      <Tab.Screen 
+        name="Dashboard" 
+        component={DashboardScreen}
+        options={{
+          headerTitle: () => (
+            <Image 
+              source={{ uri: 'https://radcred.com/media/2022/11/RadCred-Logo-Small-Size.png' }}
+              style={{ width: 120, height: 36 }}
+              resizeMode="contain"
+            />
+          )
+        }}
+      />
       <Tab.Screen name="Income" component={IncomeScreen} />
       <Tab.Screen name="Expenses" component={ExpensesScreen} />
       <Tab.Screen name="Savings" component={SavingsScreen} />
+      <Tab.Screen name="Apply" component={LoanApplicationScreen} options={{ title: 'Apply for Loan' }} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>
   );

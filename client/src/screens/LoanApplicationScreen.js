@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Modal, FlatList, Switch, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Modal, FlatList, Switch, KeyboardAvoidingView, Platform, Image } from 'react-native';
 import { colors } from '../styles/colors';
 import { theme } from '../styles/theme';
 import { Card } from '../components/Card';
@@ -143,7 +143,7 @@ export const LoanApplicationScreen = ({ navigation }) => {
         <View style={styles.modalContent}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>{title}</Text>
-            <TouchableOpacity onPress={onClose}>
+            <TouchableOpacity onPress={onClose} style={styles.modalCloseBtn}>
               <Text style={styles.modalClose}>Close</Text>
             </TouchableOpacity>
           </View>
@@ -182,7 +182,9 @@ export const LoanApplicationScreen = ({ navigation }) => {
     return (
       <ScrollView style={styles.container} contentContainerStyle={styles.successContainer}>
         <View style={styles.successCard}>
-          <Text style={styles.successIcon}>✅</Text>
+          <View style={styles.successIconContainer}>
+            <Text style={styles.successIcon}>✓</Text>
+          </View>
           <Text style={styles.successTitle}>Application Submitted!</Text>
           <Text style={styles.successMessage}>
             Your loan application has been successfully submitted. Our AI bot will instantly match you with the best loan offers tailored to your profile.
@@ -254,126 +256,161 @@ export const LoanApplicationScreen = ({ navigation }) => {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.header}>
-          <Text style={styles.headerIcon}>🏦</Text>
+          <View style={styles.headerIconContainer}>
+            <Text style={styles.headerIcon}>💰</Text>
+          </View>
           <Text style={styles.headerTitle}>Apply for a Loan</Text>
           <Text style={styles.headerSubtitle}>
-            AI bot instantly matches you with the best loan offers tailored to your profile.
+            AI bot instantly matches you with the best loan offers tailored to your profile
           </Text>
         </View>
 
-        <Card style={styles.formCard}>
-          <View style={styles.formRow}>
-            <View style={styles.formField}>
-              <Input
-                label="Name *"
-                value={formData.name}
-                onChangeText={(text) => updateField('name', text)}
-                placeholder="Your full name"
-                error={errors.name}
-              />
+        <View style={styles.formContainer}>
+          <View style={styles.sectionHeader}>
+            <View style={styles.sectionIcon}>
+              <Text style={styles.sectionIconText}>1</Text>
             </View>
-            <View style={styles.formField}>
-              <Input
-                label="Your Email *"
-                value={formData.email}
-                onChangeText={(text) => updateField('email', text)}
-                placeholder="you@example.com"
-                keyboardType="email-address"
-                autoCapitalize="none"
-                error={errors.email}
-              />
-            </View>
+            <Text style={styles.sectionTitle}>Personal Information</Text>
           </View>
 
-          <View style={styles.formRow}>
-            <View style={styles.formField}>
-              <Text style={styles.inputLabel}>Select Loan Type *</Text>
-              <TouchableOpacity
-                style={[styles.pickerButton, errors.loanType && styles.pickerButtonError]}
-                onPress={() => setShowLoanTypePicker(true)}
-              >
-                <Text style={[
-                  styles.pickerButtonText,
-                  !formData.loanType && styles.pickerPlaceholder
-                ]}>
-                  {getLoanTypeLabel()}
-                </Text>
+          <View style={styles.formField}>
+            <Input
+              label="Full Name *"
+              value={formData.name}
+              onChangeText={(text) => updateField('name', text)}
+              placeholder="Enter your full name"
+              error={errors.name}
+            />
+          </View>
+
+          <View style={styles.formField}>
+            <Input
+              label="Email Address *"
+              value={formData.email}
+              onChangeText={(text) => updateField('email', text)}
+              placeholder="you@example.com"
+              keyboardType="email-address"
+              autoCapitalize="none"
+              error={errors.email}
+            />
+          </View>
+
+          <View style={styles.formField}>
+            <Input
+              label="Phone Number (Optional)"
+              value={formData.phone}
+              onChangeText={(text) => updateField('phone', text)}
+              placeholder="+1 (555) 123-4567"
+              keyboardType="phone-pad"
+            />
+          </View>
+
+          <View style={styles.divider} />
+
+          <View style={styles.sectionHeader}>
+            <View style={styles.sectionIcon}>
+              <Text style={styles.sectionIconText}>2</Text>
+            </View>
+            <Text style={styles.sectionTitle}>Loan Details</Text>
+          </View>
+
+          <View style={styles.formField}>
+            <Text style={styles.inputLabel}>Loan Type *</Text>
+            <TouchableOpacity
+              style={[styles.pickerButton, errors.loanType && styles.pickerButtonError]}
+              onPress={() => setShowLoanTypePicker(true)}
+            >
+              <Text style={[
+                styles.pickerButtonText,
+                !formData.loanType && styles.pickerPlaceholder
+              ]}>
+                {getLoanTypeLabel()}
+              </Text>
+              <View style={styles.pickerArrowContainer}>
                 <Text style={styles.pickerArrow}>▼</Text>
-              </TouchableOpacity>
-              {errors.loanType && <Text style={styles.errorText}>{errors.loanType}</Text>}
+              </View>
+            </TouchableOpacity>
+            {errors.loanType && <Text style={styles.errorText}>{errors.loanType}</Text>}
+          </View>
+
+          <View style={styles.formField}>
+            <CurrencyInput
+              label="Loan Amount *"
+              value={formData.loanAmount}
+              onChangeValue={(value) => updateField('loanAmount', value)}
+              error={errors.loanAmount}
+            />
+          </View>
+
+          <View style={styles.formField}>
+            <Input
+              label="Loan Purpose (Optional)"
+              value={formData.loanPurpose}
+              onChangeText={(text) => updateField('loanPurpose', text)}
+              placeholder="e.g., Debt consolidation, home improvement..."
+              multiline
+              numberOfLines={3}
+              style={styles.textArea}
+            />
+          </View>
+
+          <View style={styles.divider} />
+
+          <View style={styles.sectionHeader}>
+            <View style={styles.sectionIcon}>
+              <Text style={styles.sectionIconText}>3</Text>
             </View>
-            <View style={styles.formField}>
-              <Text style={styles.inputLabel}>Credit Score (Optional)</Text>
-              <TouchableOpacity
-                style={styles.pickerButton}
-                onPress={() => setShowCreditPicker(true)}
-              >
-                <Text style={[
-                  styles.pickerButtonText,
-                  formData.creditScoreRange === 'UNKNOWN' && styles.pickerPlaceholder
-                ]}>
-                  {getCreditLabel()}
-                </Text>
+            <Text style={styles.sectionTitle}>Financial Profile</Text>
+          </View>
+
+          <View style={styles.formField}>
+            <Text style={styles.inputLabel}>Credit Score (Optional)</Text>
+            <TouchableOpacity
+              style={styles.pickerButton}
+              onPress={() => setShowCreditPicker(true)}
+            >
+              <Text style={[
+                styles.pickerButtonText,
+                formData.creditScoreRange === 'UNKNOWN' && styles.pickerPlaceholder
+              ]}>
+                {getCreditLabel()}
+              </Text>
+              <View style={styles.pickerArrowContainer}>
                 <Text style={styles.pickerArrow}>▼</Text>
-              </TouchableOpacity>
-            </View>
+              </View>
+            </TouchableOpacity>
           </View>
 
-          <View style={styles.formRow}>
-            <View style={styles.formField}>
-              <CurrencyInput
-                label="Loan Amount *"
-                value={formData.loanAmount}
-                onChangeValue={(value) => updateField('loanAmount', value)}
-                error={errors.loanAmount}
-              />
-            </View>
-            <View style={styles.formField}>
-              <Input
-                label="Phone (Optional)"
-                value={formData.phone}
-                onChangeText={(text) => updateField('phone', text)}
-                placeholder="+1 (555) 123-4567"
-                keyboardType="phone-pad"
-              />
-            </View>
-          </View>
-
-          <View style={styles.formRow}>
-            <View style={styles.formField}>
-              <Text style={styles.inputLabel}>Employment Status</Text>
-              <TouchableOpacity
-                style={styles.pickerButton}
-                onPress={() => setShowEmploymentPicker(true)}
-              >
-                <Text style={styles.pickerButtonText}>
-                  {getEmploymentLabel()}
-                </Text>
+          <View style={styles.formField}>
+            <Text style={styles.inputLabel}>Employment Status</Text>
+            <TouchableOpacity
+              style={styles.pickerButton}
+              onPress={() => setShowEmploymentPicker(true)}
+            >
+              <Text style={styles.pickerButtonText}>
+                {getEmploymentLabel()}
+              </Text>
+              <View style={styles.pickerArrowContainer}>
                 <Text style={styles.pickerArrow}>▼</Text>
-              </TouchableOpacity>
-            </View>
-            <View style={styles.formField}>
-              <CurrencyInput
-                label="Monthly Income (Optional)"
-                value={formData.monthlyIncome}
-                onChangeValue={(value) => updateField('monthlyIncome', value)}
-              />
-            </View>
+              </View>
+            </TouchableOpacity>
           </View>
 
-          <Input
-            label="Loan Purpose (Optional)"
-            value={formData.loanPurpose}
-            onChangeText={(text) => updateField('loanPurpose', text)}
-            placeholder="e.g., Debt consolidation, home improvement, medical expenses"
-            multiline
-            numberOfLines={2}
-          />
+          <View style={styles.formField}>
+            <CurrencyInput
+              label="Monthly Income (Optional)"
+              value={formData.monthlyIncome}
+              onChangeValue={(value) => updateField('monthlyIncome', value)}
+            />
+          </View>
+
+          <View style={styles.divider} />
 
           <View style={styles.consentSection}>
             <TouchableOpacity 
               style={styles.consentRow}
               onPress={() => updateField('tcpaConsent', !formData.tcpaConsent)}
+              activeOpacity={0.7}
             >
               <View style={[
                 styles.checkbox,
@@ -383,23 +420,28 @@ export const LoanApplicationScreen = ({ navigation }) => {
                 {formData.tcpaConsent && <Text style={styles.checkboxMark}>✓</Text>}
               </View>
               <Text style={styles.consentText}>
-                I agree to receive communication with updates and offers to my email address. TCPA Consent
+                I agree to receive communication with updates and offers to my email address. TCPA Consent *
               </Text>
             </TouchableOpacity>
             {errors.tcpaConsent && <Text style={styles.errorText}>{errors.tcpaConsent}</Text>}
           </View>
 
-          <Button
-            title={submitting ? 'Submitting...' : 'I Want Funds'}
+          <TouchableOpacity
+            style={[styles.submitButton, submitting && styles.submitButtonDisabled]}
             onPress={handleSubmit}
             disabled={submitting}
-            style={styles.submitButton}
-          />
+            activeOpacity={0.8}
+          >
+            <Text style={styles.submitButtonText}>
+              {submitting ? 'Submitting...' : 'I Want Funds'}
+            </Text>
+            {!submitting && <Text style={styles.submitButtonIcon}>→</Text>}
+          </TouchableOpacity>
 
           <Text style={styles.disclaimer}>
             By submitting this application, you authorize us to share your information with our lending partners to find you the best loan offers. Your credit score will not be affected by this inquiry.
           </Text>
-        </Card>
+        </View>
 
         <View style={styles.bottomPadding} />
 
@@ -437,137 +479,217 @@ export const LoanApplicationScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background
+    backgroundColor: '#F8FAFC'
   },
   content: {
-    padding: theme.spacing.lg
+    paddingBottom: 40
   },
   header: {
     alignItems: 'center',
-    marginBottom: theme.spacing.xl
+    paddingVertical: 32,
+    paddingHorizontal: 24,
+    backgroundColor: '#1E3A5F',
+    borderBottomLeftRadius: 32,
+    borderBottomRightRadius: 32
+  },
+  headerIconContainer: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: 'rgba(255,255,255,0.15)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 16
   },
   headerIcon: {
-    fontSize: 48,
-    marginBottom: theme.spacing.md
+    fontSize: 36
   },
   headerTitle: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: colors.text,
-    marginBottom: theme.spacing.sm
+    color: '#FFFFFF',
+    marginBottom: 8
   },
   headerSubtitle: {
-    fontSize: 16,
-    color: colors.textSecondary,
+    fontSize: 15,
+    color: 'rgba(255,255,255,0.8)',
     textAlign: 'center',
-    paddingHorizontal: theme.spacing.xl
+    lineHeight: 22
   },
-  formCard: {
-    padding: theme.spacing.xl
+  formContainer: {
+    marginTop: -20,
+    marginHorizontal: 16,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    padding: 24,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    elevation: 5
   },
-  formRow: {
+  sectionHeader: {
     flexDirection: 'row',
-    gap: theme.spacing.md,
-    marginBottom: theme.spacing.md
+    alignItems: 'center',
+    marginBottom: 20
+  },
+  sectionIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#FF6B35',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12
+  },
+  sectionIconText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: 'bold'
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#1E3A5F'
+  },
+  divider: {
+    height: 1,
+    backgroundColor: '#E2E8F0',
+    marginVertical: 24
   },
   formField: {
-    flex: 1
+    marginBottom: 20
   },
   inputLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: colors.text,
-    marginBottom: theme.spacing.xs
+    color: '#374151',
+    marginBottom: 8
   },
   pickerButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: theme.borderRadius.md,
-    padding: theme.spacing.md,
-    minHeight: 48
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1.5,
+    borderColor: '#E2E8F0',
+    borderRadius: 12,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    minHeight: 52
   },
   pickerButtonError: {
-    borderColor: colors.error
+    borderColor: '#EF4444'
   },
   pickerButtonText: {
     fontSize: 16,
-    color: colors.text,
+    color: '#1E3A5F',
     flex: 1
   },
   pickerPlaceholder: {
-    color: colors.textSecondary
+    color: '#9CA3AF'
+  },
+  pickerArrowContainer: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#E2E8F0',
+    alignItems: 'center',
+    justifyContent: 'center'
   },
   pickerArrow: {
-    fontSize: 12,
-    color: colors.textSecondary,
-    marginLeft: theme.spacing.sm
+    fontSize: 10,
+    color: '#6B7280'
+  },
+  textArea: {
+    minHeight: 80,
+    textAlignVertical: 'top'
   },
   consentSection: {
-    marginTop: theme.spacing.lg,
-    marginBottom: theme.spacing.xl
+    marginBottom: 24
   },
   consentRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: theme.spacing.md
+    alignItems: 'flex-start'
   },
   checkbox: {
     width: 24,
     height: 24,
     borderWidth: 2,
-    borderColor: colors.border,
-    borderRadius: theme.borderRadius.sm,
+    borderColor: '#D1D5DB',
+    borderRadius: 6,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.surface
+    backgroundColor: '#FFFFFF',
+    marginRight: 12,
+    marginTop: 2
   },
   checkboxChecked: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary
+    backgroundColor: '#FF6B35',
+    borderColor: '#FF6B35'
   },
   checkboxError: {
-    borderColor: colors.error
+    borderColor: '#EF4444'
   },
   checkboxMark: {
-    color: colors.white,
-    fontSize: 16,
+    color: '#FFFFFF',
+    fontSize: 14,
     fontWeight: 'bold'
   },
   consentText: {
     flex: 1,
     fontSize: 14,
-    color: colors.textSecondary,
+    color: '#6B7280',
     lineHeight: 20
   },
   submitButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: '#FF6B35',
-    marginBottom: theme.spacing.md
+    borderRadius: 14,
+    paddingVertical: 18,
+    marginBottom: 16,
+    shadowColor: '#FF6B35',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 4
+  },
+  submitButtonDisabled: {
+    opacity: 0.7
+  },
+  submitButtonText: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: 'bold'
+  },
+  submitButtonIcon: {
+    color: '#FFFFFF',
+    fontSize: 20,
+    marginLeft: 8
   },
   disclaimer: {
     fontSize: 12,
-    color: colors.textSecondary,
+    color: '#9CA3AF',
     textAlign: 'center',
     lineHeight: 18
   },
   errorText: {
     fontSize: 12,
-    color: colors.error,
-    marginTop: theme.spacing.xs
+    color: '#EF4444',
+    marginTop: 6
   },
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: theme.spacing.lg
+    padding: 20
   },
   modalContent: {
-    backgroundColor: colors.white,
-    borderRadius: theme.borderRadius.lg,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
     width: '100%',
     maxWidth: 400,
     maxHeight: '70%',
@@ -577,120 +699,141 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: theme.spacing.lg,
+    padding: 20,
     borderBottomWidth: 1,
-    borderBottomColor: colors.border
+    borderBottomColor: '#E2E8F0',
+    backgroundColor: '#F8FAFC'
   },
   modalTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: colors.text
+    color: '#1E3A5F'
+  },
+  modalCloseBtn: {
+    paddingVertical: 4,
+    paddingHorizontal: 12,
+    backgroundColor: '#E2E8F0',
+    borderRadius: 8
   },
   modalClose: {
-    fontSize: 16,
-    color: colors.primary
+    fontSize: 14,
+    color: '#6B7280',
+    fontWeight: '500'
   },
   pickerItem: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: theme.spacing.lg,
+    padding: 18,
     borderBottomWidth: 1,
-    borderBottomColor: colors.border
+    borderBottomColor: '#F1F5F9'
   },
   pickerItemSelected: {
-    backgroundColor: colors.primary + '10'
+    backgroundColor: '#FFF5F2'
   },
   pickerItemText: {
     fontSize: 16,
-    color: colors.text
+    color: '#374151'
   },
   pickerItemTextSelected: {
-    color: colors.primary,
+    color: '#FF6B35',
     fontWeight: '600'
   },
   checkmark: {
     fontSize: 18,
-    color: colors.primary,
+    color: '#FF6B35',
     fontWeight: 'bold'
   },
   successContainer: {
     flexGrow: 1,
     justifyContent: 'center',
-    padding: theme.spacing.lg
+    padding: 20
   },
   successCard: {
-    backgroundColor: colors.white,
-    borderRadius: theme.borderRadius.lg,
-    padding: theme.spacing.xl,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 24,
+    padding: 32,
     alignItems: 'center',
-    ...theme.shadow.md
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    elevation: 5
+  },
+  successIconContainer: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: '#10B981',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 24
   },
   successIcon: {
-    fontSize: 64,
-    marginBottom: theme.spacing.lg
+    fontSize: 40,
+    color: '#FFFFFF'
   },
   successTitle: {
-    fontSize: 24,
+    fontSize: 26,
     fontWeight: 'bold',
-    color: colors.text,
-    marginBottom: theme.spacing.md
+    color: '#1E3A5F',
+    marginBottom: 12
   },
   successMessage: {
-    fontSize: 16,
-    color: colors.textSecondary,
+    fontSize: 15,
+    color: '#6B7280',
     textAlign: 'center',
-    marginBottom: theme.spacing.xl,
+    marginBottom: 28,
     lineHeight: 24
   },
   applicationDetails: {
     width: '100%',
-    backgroundColor: colors.background,
-    borderRadius: theme.borderRadius.md,
-    padding: theme.spacing.lg,
-    marginBottom: theme.spacing.lg
+    backgroundColor: '#F8FAFC',
+    borderRadius: 16,
+    padding: 20,
+    marginBottom: 20
   },
   detailRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: theme.spacing.sm
+    paddingVertical: 10
   },
   detailLabel: {
     fontSize: 14,
-    color: colors.textSecondary
+    color: '#6B7280'
   },
   detailValue: {
     fontSize: 14,
     fontWeight: '600',
-    color: colors.text
+    color: '#1E3A5F'
   },
   statusBadge: {
-    backgroundColor: colors.warning + '20',
-    paddingHorizontal: theme.spacing.sm,
-    paddingVertical: theme.spacing.xs,
-    borderRadius: theme.borderRadius.sm
+    backgroundColor: '#FEF3C7',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20
   },
   statusText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.warning
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#D97706'
   },
   nextSteps: {
     fontSize: 14,
-    color: colors.textSecondary,
+    color: '#6B7280',
     textAlign: 'center',
-    marginBottom: theme.spacing.xl,
+    marginBottom: 28,
     lineHeight: 20
   },
   successButton: {
     width: '100%',
-    marginBottom: theme.spacing.md
+    marginBottom: 16
   },
   applyAgainLink: {
     fontSize: 16,
-    color: colors.primary,
-    textDecorationLine: 'underline'
+    color: '#FF6B35',
+    fontWeight: '600'
   },
   bottomPadding: {
     height: 40

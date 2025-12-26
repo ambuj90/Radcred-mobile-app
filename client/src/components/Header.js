@@ -1,8 +1,10 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView, Image } from 'react-native';
 import { colors } from '../styles/colors';
 
-export const Header = ({ title, leftIcon, rightIcon, onLeftPress, onRightPress, style }) => {
+const LOGO_URL = 'https://radcred.com/media/2022/11/RadCred-Logo-Small-Size.png';
+
+export const Header = ({ title, leftIcon, rightIcon, onLeftPress, onRightPress, showLogo = false, style }) => {
   return (
     <SafeAreaView style={[styles.safeArea, style]}>
       <View style={styles.container}>
@@ -15,7 +17,15 @@ export const Header = ({ title, leftIcon, rightIcon, onLeftPress, onRightPress, 
         </View>
         
         <View style={styles.titleContainer}>
-          <Text style={styles.title} numberOfLines={1}>{title}</Text>
+          {showLogo ? (
+            <Image 
+              source={{ uri: LOGO_URL }}
+              style={styles.logo}
+              resizeMode="contain"
+            />
+          ) : (
+            <Text style={styles.title} numberOfLines={1}>{title}</Text>
+          )}
         </View>
         
         <View style={styles.rightContainer}>
@@ -48,7 +58,8 @@ const styles = StyleSheet.create({
   },
   titleContainer: {
     flex: 1,
-    alignItems: 'center'
+    alignItems: 'center',
+    justifyContent: 'center'
   },
   rightContainer: {
     width: 48,
@@ -58,6 +69,10 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '600',
     color: colors.textWhite
+  },
+  logo: {
+    width: 120,
+    height: 36
   },
   iconButton: {
     padding: 8
