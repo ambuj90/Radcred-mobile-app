@@ -43,3 +43,9 @@ outputType = "console"
 [[ports]]
 localPort = 3001
 externalPort = 3001
+
+[userenv]
+
+[userenv.shared]
+JWT_SECRET = "finance-app-secret-key-change-in-production-2024"
+JWT_EXPIRES_IN = "7d"
