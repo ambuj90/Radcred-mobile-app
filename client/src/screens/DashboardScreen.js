@@ -270,11 +270,11 @@ export const DashboardScreen = ({ navigation }) => {
             <Text style={styles.actionText}>Add Expense</Text>
           </TouchableOpacity>
           <TouchableOpacity 
-            style={[styles.actionButton, { backgroundColor: colors.primary + '15' }]}
-            onPress={() => navigation.navigate('Loans')}
+            style={[styles.actionButton, { backgroundColor: '#FF6B35' + '20' }]}
+            onPress={() => navigation.navigate('LoanApplication')}
           >
-            <Text style={styles.actionIcon}>🏦</Text>
-            <Text style={styles.actionText}>Loan Calculator</Text>
+            <Text style={styles.actionIcon}>📝</Text>
+            <Text style={styles.actionText}>Apply for Loan</Text>
           </TouchableOpacity>
         </View>
         <View style={styles.actionButtons}>

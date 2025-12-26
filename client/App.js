@@ -74,6 +74,7 @@ import { CreditScreen } from './src/screens/CreditScreen';
 import { AddDebtScreen } from './src/screens/AddDebtModal';
 import { CreditHabitsScreen } from './src/screens/CreditHabitsScreen';
 import { LoansScreen } from './src/screens/LoansScreen';
+import { LoanApplicationScreen } from './src/screens/LoanApplicationScreen';
 import { AIAdviceScreen } from './src/screens/AIAdviceModal';
 import { EditProfileScreen } from './src/screens/EditProfileModal';
 import { ChangePasswordScreen } from './src/screens/ChangePasswordModal';
@@ -163,6 +164,7 @@ const AppStack = () => {
       />
       <Stack.Screen name="Credit" component={CreditScreen} options={{ title: 'Credit Health' }} />
       <Stack.Screen name="Loans" component={LoansScreen} options={{ title: 'Loan Calculator' }} />
+      <Stack.Screen name="LoanApplication" component={LoanApplicationScreen} options={{ title: 'Apply for Loan' }} />
       <Stack.Screen name="AddIncome" component={AddIncomeScreen} options={{ title: 'Add Income' }} />
       <Stack.Screen name="AddExpense" component={AddExpenseScreen} options={{ title: 'Add Expense' }} />
       <Stack.Screen name="AddSavingsGoal" component={AddSavingsGoalScreen} options={{ title: 'Create Goal' }} />

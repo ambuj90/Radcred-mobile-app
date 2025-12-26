@@ -53,5 +53,25 @@ export const loanApi = {
   async getLoanTypes() {
     const response = await api.get('/api/loans/types');
     return response.data;
+  },
+
+  async submitApplication(applicationData) {
+    const response = await api.post('/api/loans/applications', applicationData);
+    return response.data;
+  },
+
+  async getMyApplications() {
+    const response = await api.get('/api/loans/applications');
+    return response.data;
+  },
+
+  async getApplicationById(id) {
+    const response = await api.get(`/api/loans/applications/${id}`);
+    return response.data;
+  },
+
+  async withdrawApplication(id) {
+    const response = await api.patch(`/api/loans/applications/${id}/withdraw`);
+    return response.data;
   }
 };

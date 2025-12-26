@@ -264,6 +264,20 @@ export const LoansScreen = ({ navigation }) => {
       contentContainerStyle={styles.content}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} />}
     >
+      <TouchableOpacity 
+        style={styles.applyLoanBanner}
+        onPress={() => navigation.navigate('LoanApplication')}
+      >
+        <View style={styles.applyLoanContent}>
+          <Text style={styles.applyLoanIcon}>🏦</Text>
+          <View style={styles.applyLoanText}>
+            <Text style={styles.applyLoanTitle}>Ready to Apply for a Loan?</Text>
+            <Text style={styles.applyLoanSubtitle}>Get matched with the best offers for your profile</Text>
+          </View>
+          <Text style={styles.applyLoanArrow}>→</Text>
+        </View>
+      </TouchableOpacity>
+
       <Card style={styles.affordabilityCard}>
         <Text style={styles.sectionTitle}>Affordability Summary</Text>
         
@@ -588,6 +602,39 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: theme.spacing.md
+  },
+  applyLoanBanner: {
+    backgroundColor: '#FF6B35',
+    borderRadius: theme.borderRadius.lg,
+    marginBottom: theme.spacing.md,
+    overflow: 'hidden'
+  },
+  applyLoanContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: theme.spacing.lg
+  },
+  applyLoanIcon: {
+    fontSize: 32,
+    marginRight: theme.spacing.md
+  },
+  applyLoanText: {
+    flex: 1
+  },
+  applyLoanTitle: {
+    fontSize: theme.fontSize.lg,
+    fontWeight: theme.fontWeight.bold,
+    color: '#FFFFFF',
+    marginBottom: 2
+  },
+  applyLoanSubtitle: {
+    fontSize: theme.fontSize.sm,
+    color: 'rgba(255, 255, 255, 0.9)'
+  },
+  applyLoanArrow: {
+    fontSize: 24,
+    color: '#FFFFFF',
+    fontWeight: 'bold'
   },
   sectionTitle: {
     fontSize: theme.fontSize.lg,

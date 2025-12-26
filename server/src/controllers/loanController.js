@@ -6,6 +6,7 @@ const { Expense } = require('../models/Expense');
 const { Debt } = require('../models/Debt');
 const { SavingsGoal } = require('../models/SavingsGoal');
 const CreditHabit = require('../models/CreditHabit');
+const LoanApplication = require('../models/LoanApplication');
 
 const calculateEMI = async (req, res) => {
   try {
@@ -270,6 +271,133 @@ const getLoanTypes = async (req, res) => {
   }
 };
 
+const submitLoanApplication = async (req, res) => {
+  try {
+    const { 
+      name, 
+      email, 
+      phone,
+      loanType, 
+      loanAmount, 
+      creditScoreRange, 
+      employmentStatus,
+      monthlyIncome,
+      loanPurpose,
+      tcpaConsent 
+    } = req.body;
+
+    if (!name || !name.trim()) {
+      return res.status(400).json({ message: 'Name is required' });
+    }
+    if (!email || !email.trim()) {
+      return res.status(400).json({ message: 'Email is required' });
+    }
+    if (!loanType) {
+      return res.status(400).json({ message: 'Loan type is required' });
+    }
+    if (!loanAmount || loanAmount < 100) {
+      return res.status(400).json({ message: 'Loan amount must be at least $100' });
+    }
+    if (!tcpaConsent) {
+      return res.status(400).json({ message: 'TCPA consent is required to proceed' });
+    }
+
+    const application = new LoanApplication({
+      user: req.user._id,
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
+      phone: phone ? phone.trim() : undefined,
+      loanType,
+      loanAmount,
+      creditScoreRange: creditScoreRange || 'UNKNOWN',
+      employmentStatus: employmentStatus || 'EMPLOYED',
+      monthlyIncome: monthlyIncome || 0,
+      loanPurpose: loanPurpose ? loanPurpose.trim() : undefined,
+      tcpaConsent,
+      status: 'PENDING'
+    });
+
+    await application.save();
+
+    res.status(201).json({
+      success: true,
+      message: 'Loan application submitted successfully',
+      application: {
+        id: application._id,
+        applicationNumber: application.applicationNumber,
+        loanType: application.loanType,
+        loanAmount: application.loanAmount,
+        status: application.status,
+        submittedAt: application.submittedAt
+      }
+    });
+  } catch (error) {
+    console.error('Loan application error:', error);
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+const getMyLoanApplications = async (req, res) => {
+  try {
+    const applications = await LoanApplication.find({ user: req.user._id })
+      .sort({ createdAt: -1 })
+      .select('-__v');
+
+    res.json({
+      success: true,
+      count: applications.length,
+      applications
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+const getLoanApplicationById = async (req, res) => {
+  try {
+    const application = await LoanApplication.findOne({ 
+      _id: req.params.id, 
+      user: req.user._id 
+    });
+
+    if (!application) {
+      return res.status(404).json({ message: 'Loan application not found' });
+    }
+
+    res.json({ success: true, application });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+const withdrawLoanApplication = async (req, res) => {
+  try {
+    const application = await LoanApplication.findOne({ 
+      _id: req.params.id, 
+      user: req.user._id 
+    });
+
+    if (!application) {
+      return res.status(404).json({ message: 'Loan application not found' });
+    }
+
+    if (application.status !== 'PENDING' && application.status !== 'UNDER_REVIEW') {
+      return res.status(400).json({ message: 'Cannot withdraw application with current status' });
+    }
+
+    application.status = 'WITHDRAWN';
+    await application.save();
+
+    res.json({
+      success: true,
+      message: 'Loan application withdrawn successfully',
+      application
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
 module.exports = {
   calculateEMI,
   checkAffordability,
@@ -277,5 +405,9 @@ module.exports = {
   compareLoan,
   getRecommendation,
   getImpactAnalysis,
-  getLoanTypes
+  getLoanTypes,
+  submitLoanApplication,
+  getMyLoanApplications,
+  getLoanApplicationById,
+  withdrawLoanApplication
 };
