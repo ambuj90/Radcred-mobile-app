@@ -7,6 +7,7 @@ const userRoutes = require('./routes/userRoutes');
 const incomeRoutes = require('./routes/incomeRoutes');
 const refRoutes = require('./routes/refRoutes');
 const expenseRoutes = require('./routes/expenseRoutes');
+const cashflowRoutes = require('./routes/cashflowRoutes');
 
 dotenv.config();
 
@@ -26,6 +27,7 @@ app.use('/api/users', userRoutes);
 app.use('/api/income', incomeRoutes);
 app.use('/api/ref', refRoutes);
 app.use('/api/expenses', expenseRoutes);
+app.use('/api/cashflow', cashflowRoutes);
 
 const PORT = process.env.PORT || 3001;
 
