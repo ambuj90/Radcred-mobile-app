@@ -37,7 +37,7 @@ outputType = "webview"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "npm run dev"
+args = "cd client && npx expo export --platform web && cd ../server && npm run dev"
 waitForPort = 5000
 
 [[ports]]

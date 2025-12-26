@@ -93,8 +93,15 @@ A comprehensive personal finance mobile application for US users, built with Exp
 - US retirement accounts: 401k, IRA, Roth IRA, HSA, 529
 
 ## Recent Changes
+- Dec 26, 2025: Fixed React Native Web rendering by adding registerRootComponent(App) to mount app to DOM
+- Dec 26, 2025: Configured Expo static web export for production deployment
 - Dec 26, 2025: Created complete mobile client with all screens and components
 - Dec 26, 2025: Added React Native navigation (Stack + Bottom Tabs)
-- Dec 26, 2025: Created 8 API modules for frontend-backend integration
+- Dec 26, 2025: Created 10 API modules for frontend-backend integration (organized by feature)
 - Dec 26, 2025: Implemented AuthContext for authentication state management
 - Dec 26, 2025: Added US-specific input components (CurrencyInput, StateSelect, DatePicker)
+
+## Important Notes
+- The App.js uses `registerRootComponent(App)` from expo which is required for web static export to properly mount the React app to the DOM
+- The workflow builds the web export using `npx expo export --platform web` then serves it with the Express backend
+- The client/dist folder contains the built web assets that are served as static files

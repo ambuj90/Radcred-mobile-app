@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const path = require('path');
 const dotenv = require('dotenv');
 const connectDB = require('./config/db');
 const corsConfig = require('./config/corsConfig');
@@ -25,6 +26,13 @@ app.use(cors(corsConfig));
 app.use(express.json({ limit: '1mb' }));
 app.use(rateLimit);
 
+const clientDistPath = path.join(__dirname, '../../client/dist');
+app.use(express.static(clientDistPath, {
+  setHeaders: (res) => {
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+  }
+}));
+
 app.use((req, res, next) => {
   const start = Date.now();
   res.on('finish', () => {
@@ -35,28 +43,6 @@ app.use((req, res, next) => {
 });
 
 connectDB();
-
-app.get('/', (req, res) => {
-  res.json({
-    name: 'US Personal Finance API',
-    version: '1.0.0',
-    status: 'running',
-    endpoints: {
-      health: '/api/health',
-      auth: '/api/auth',
-      users: '/api/users',
-      income: '/api/income',
-      expenses: '/api/expenses',
-      cashflow: '/api/cashflow',
-      savings: '/api/savings',
-      debts: '/api/debts',
-      credit: '/api/credit',
-      ai: '/api/ai',
-      loans: '/api/loans',
-      ref: '/api/ref'
-    }
-  });
-});
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'Server is running', timestamp: new Date().toISOString() });
@@ -74,8 +60,15 @@ app.use('/api/debts', debtRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/loans', loanRoutes);
 
-app.use((req, res) => {
-  res.status(404).json({ success: false, error: 'Route not found' });
+app.use((req, res, next) => {
+  if (req.path.startsWith('/api/')) {
+    return res.status(404).json({ success: false, error: 'API route not found' });
+  }
+  next();
+});
+
+app.get('*', (req, res) => {
+  res.sendFile(path.join(clientDistPath, 'index.html'));
 });
 
 app.use(errorHandler);

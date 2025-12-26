@@ -1,13 +1,64 @@
+import 'react-native-gesture-handler';
 import React from 'react';
+import { registerRootComponent } from 'expo';
 import { StatusBar } from 'expo-status-bar';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Text, View } from 'react-native';
+import { Text, View, Platform, StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { LoadingSpinner } from './src/components/LoadingSpinner';
 import { colors } from './src/styles/colors';
+
+class ErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error, errorInfo) {
+    console.error('App Error:', error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <View style={errorStyles.container}>
+          <Text style={errorStyles.title}>Something went wrong</Text>
+          <Text style={errorStyles.message}>{this.state.error?.message || 'Unknown error'}</Text>
+        </View>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+const errorStyles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+    backgroundColor: '#F5F7FA'
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#F44336',
+    marginBottom: 10
+  },
+  message: {
+    fontSize: 16,
+    color: '#666',
+    textAlign: 'center'
+  }
+});
 
 import { LoginScreen } from './src/screens/LoginScreen';
 import { RegisterScreen } from './src/screens/RegisterScreen';
@@ -127,8 +178,15 @@ const AppStack = () => {
 const RootNavigator = () => {
   const { isAuthenticated, loading } = useAuth();
 
+  console.log('Auth state:', { isAuthenticated, loading });
+
   if (loading) {
-    return <LoadingSpinner fullScreen text="Loading..." />;
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F5F7FA' }}>
+        <Text style={{ fontSize: 24, color: '#1E3A5F', marginBottom: 10 }}>Loading...</Text>
+        <Text style={{ fontSize: 14, color: '#666' }}>Please wait while we initialize</Text>
+      </View>
+    );
   }
 
   return (
@@ -138,11 +196,27 @@ const RootNavigator = () => {
   );
 };
 
-export default function App() {
+const AppContent = () => {
   return (
     <AuthProvider>
       <StatusBar style="light" />
       <RootNavigator />
     </AuthProvider>
   );
+};
+
+function App() {
+  console.log('App rendering, Platform:', Platform.OS);
+  
+  return (
+    <View style={{ flex: 1, backgroundColor: '#F5F7FA', minHeight: Platform.OS === 'web' ? '100vh' : undefined }}>
+      <ErrorBoundary>
+        <AppContent />
+      </ErrorBoundary>
+    </View>
+  );
 }
+
+registerRootComponent(App);
+
+export default App;

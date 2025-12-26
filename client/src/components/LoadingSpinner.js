@@ -8,7 +8,7 @@ export const LoadingSpinner = ({ size = 'large', color = colors.primary, text, f
     return (
       <View style={styles.fullScreen}>
         <ActivityIndicator size={size} color={color} />
-        {text && <Text style={styles.text}>{text}</Text>}
+        <Text style={styles.loadingText}>{text || 'Loading...'}</Text>
       </View>
     );
   }
@@ -42,9 +42,17 @@ const styles = StyleSheet.create({
   },
   fullScreen: {
     flex: 1,
+    width: '100%',
+    height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.background
+  },
+  loadingText: {
+    marginTop: 16,
+    fontSize: 18,
+    color: colors.primary,
+    fontWeight: '600'
   },
   text: {
     marginTop: theme.spacing.sm,
