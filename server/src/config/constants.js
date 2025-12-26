@@ -1,87 +1,59 @@
-const US_STATES = [
-  { code: 'AL', name: 'Alabama' },
-  { code: 'AK', name: 'Alaska' },
-  { code: 'AZ', name: 'Arizona' },
-  { code: 'AR', name: 'Arkansas' },
-  { code: 'CA', name: 'California' },
-  { code: 'CO', name: 'Colorado' },
-  { code: 'CT', name: 'Connecticut' },
-  { code: 'DE', name: 'Delaware' },
-  { code: 'FL', name: 'Florida' },
-  { code: 'GA', name: 'Georgia' },
-  { code: 'HI', name: 'Hawaii' },
-  { code: 'ID', name: 'Idaho' },
-  { code: 'IL', name: 'Illinois' },
-  { code: 'IN', name: 'Indiana' },
-  { code: 'IA', name: 'Iowa' },
-  { code: 'KS', name: 'Kansas' },
-  { code: 'KY', name: 'Kentucky' },
-  { code: 'LA', name: 'Louisiana' },
-  { code: 'ME', name: 'Maine' },
-  { code: 'MD', name: 'Maryland' },
-  { code: 'MA', name: 'Massachusetts' },
-  { code: 'MI', name: 'Michigan' },
-  { code: 'MN', name: 'Minnesota' },
-  { code: 'MS', name: 'Mississippi' },
-  { code: 'MO', name: 'Missouri' },
-  { code: 'MT', name: 'Montana' },
-  { code: 'NE', name: 'Nebraska' },
-  { code: 'NV', name: 'Nevada' },
-  { code: 'NH', name: 'New Hampshire' },
-  { code: 'NJ', name: 'New Jersey' },
-  { code: 'NM', name: 'New Mexico' },
-  { code: 'NY', name: 'New York' },
-  { code: 'NC', name: 'North Carolina' },
-  { code: 'ND', name: 'North Dakota' },
-  { code: 'OH', name: 'Ohio' },
-  { code: 'OK', name: 'Oklahoma' },
-  { code: 'OR', name: 'Oregon' },
-  { code: 'PA', name: 'Pennsylvania' },
-  { code: 'RI', name: 'Rhode Island' },
-  { code: 'SC', name: 'South Carolina' },
-  { code: 'SD', name: 'South Dakota' },
-  { code: 'TN', name: 'Tennessee' },
-  { code: 'TX', name: 'Texas' },
-  { code: 'UT', name: 'Utah' },
-  { code: 'VT', name: 'Vermont' },
-  { code: 'VA', name: 'Virginia' },
-  { code: 'WA', name: 'Washington' },
-  { code: 'WV', name: 'West Virginia' },
-  { code: 'WI', name: 'Wisconsin' },
-  { code: 'WY', name: 'Wyoming' },
-  { code: 'DC', name: 'District of Columbia' }
+const CURRENCY = 'USD';
+const COUNTRY = 'US';
+const PHONE_COUNTRY_CODE = '+1';
+const DATE_FORMAT = 'MM/DD/YYYY';
+
+const EMPLOYMENT_TYPES = [
+  'W2_EMPLOYEE',
+  'W2_HOURLY',
+  '1099_CONTRACTOR',
+  'SELF_EMPLOYED',
+  'BUSINESS_OWNER',
+  'GIG_WORKER',
+  'UNEMPLOYED',
+  'RETIRED',
+  'STUDENT'
 ];
 
-const CURRENCY = {
-  code: 'USD',
-  symbol: '$',
-  name: 'US Dollar',
-  decimalPlaces: 2
-};
+const PAY_FREQUENCIES = [
+  'WEEKLY',
+  'BIWEEKLY',
+  'SEMI_MONTHLY',
+  'MONTHLY'
+];
 
-const TAX_BRACKETS_2024 = {
-  single: [
-    { min: 0, max: 11600, rate: 0.10 },
-    { min: 11600, max: 47150, rate: 0.12 },
-    { min: 47150, max: 100525, rate: 0.22 },
-    { min: 100525, max: 191950, rate: 0.24 },
-    { min: 191950, max: 243725, rate: 0.32 },
-    { min: 243725, max: 609350, rate: 0.35 },
-    { min: 609350, max: Infinity, rate: 0.37 }
-  ],
-  marriedFilingJointly: [
-    { min: 0, max: 23200, rate: 0.10 },
-    { min: 23200, max: 94300, rate: 0.12 },
-    { min: 94300, max: 201050, rate: 0.22 },
-    { min: 201050, max: 383900, rate: 0.24 },
-    { min: 383900, max: 487450, rate: 0.32 },
-    { min: 487450, max: 731200, rate: 0.35 },
-    { min: 731200, max: Infinity, rate: 0.37 }
-  ]
-};
+const INCOME_SOURCES = [
+  'W2_SALARY',
+  'W2_HOURLY',
+  'OVERTIME',
+  'BONUS',
+  'COMMISSION',
+  'TIPS',
+  '1099_CONTRACTOR',
+  'BUSINESS_INCOME',
+  'GIG_ECONOMY',
+  'FREELANCE',
+  'DIVIDENDS',
+  'INTEREST',
+  'CAPITAL_GAINS',
+  'RENTAL_INCOME',
+  'SOCIAL_SECURITY',
+  'PENSION',
+  '401K_WITHDRAWAL',
+  'UNEMPLOYMENT',
+  'DISABILITY',
+  'CHILD_SUPPORT_RECEIVED',
+  'ALIMONY_RECEIVED',
+  'TAX_REFUND',
+  'OTHER'
+];
 
 module.exports = {
-  US_STATES,
   CURRENCY,
-  TAX_BRACKETS_2024
+  COUNTRY,
+  PHONE_COUNTRY_CODE,
+  DATE_FORMAT,
+  EMPLOYMENT_TYPES,
+  PAY_FREQUENCIES,
+  INCOME_SOURCES
 };
