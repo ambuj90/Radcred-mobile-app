@@ -97,6 +97,9 @@ A comprehensive personal finance mobile application for US users, built with Exp
 - US retirement accounts: 401k, IRA, Roth IRA, HSA, 529
 
 ## Recent Changes
+- Dec 26, 2025: Redesigned Loan Application form with beautiful single-field-per-row layout, numbered section headers, dark blue header with rounded corners
+- Dec 26, 2025: Added "Apply" tab to bottom navigation bar with 📝 icon for easy loan application access
+- Dec 26, 2025: Added RadCred logo to Dashboard header (https://radcred.com/media/2022/11/RadCred-Logo-Small-Size.png)
 - Dec 26, 2025: Added Loan Application feature similar to radcred.com/apply-loan/ with form for loan type, amount, credit score, employment status, and TCPA consent
 - Dec 26, 2025: Added Apply for Loan buttons to Dashboard Quick Actions and Loan Calculator screen
 - Dec 26, 2025: Fixed React Native Web rendering by adding registerRootComponent(App) to mount app to DOM
