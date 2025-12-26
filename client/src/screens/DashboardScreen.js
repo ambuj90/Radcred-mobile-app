@@ -271,10 +271,33 @@ export const DashboardScreen = ({ navigation }) => {
           </TouchableOpacity>
           <TouchableOpacity 
             style={[styles.actionButton, { backgroundColor: colors.primary + '15' }]}
-            onPress={() => navigation.navigate('Expenses')}
+            onPress={() => navigation.navigate('Loans')}
           >
-            <Text style={styles.actionIcon}>📊</Text>
-            <Text style={styles.actionText}>Transactions</Text>
+            <Text style={styles.actionIcon}>🏦</Text>
+            <Text style={styles.actionText}>Loan Calculator</Text>
+          </TouchableOpacity>
+        </View>
+        <View style={styles.actionButtons}>
+          <TouchableOpacity 
+            style={[styles.actionButton, { backgroundColor: colors.success + '15' }]}
+            onPress={() => navigation.navigate('Credit')}
+          >
+            <Text style={styles.actionIcon}>📈</Text>
+            <Text style={styles.actionText}>Credit Health</Text>
+          </TouchableOpacity>
+          <TouchableOpacity 
+            style={[styles.actionButton, { backgroundColor: colors.warning + '15' }]}
+            onPress={() => navigation.navigate('AIAdvice')}
+          >
+            <Text style={styles.actionIcon}>🤖</Text>
+            <Text style={styles.actionText}>AI Advice</Text>
+          </TouchableOpacity>
+          <TouchableOpacity 
+            style={[styles.actionButton, { backgroundColor: colors.secondary + '15' }]}
+            onPress={() => navigation.navigate('Savings')}
+          >
+            <Text style={styles.actionIcon}>🎯</Text>
+            <Text style={styles.actionText}>Savings Goals</Text>
           </TouchableOpacity>
         </View>
       </View>
