@@ -10,7 +10,7 @@
     "server": "cd server && npm start",
     "client": "cd client && npx expo start",
     "client:web": "cd client && npx expo start --web",
-    "build": "cd client && npm install && npx expo export --platform web && cd ../server && npm install",
+    "build": "npm run postinstall && cd client && npx expo export --platform web",
     "postinstall": "npm install --prefix server && npm install --prefix client"
   },
   "devDependencies": {
