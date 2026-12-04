@@ -1,6 +1,17 @@
-# US Personal Finance App
+<div align="center">
 
-A comprehensive personal finance mobile application for US users.
+# Personal Finance Mobile App (US)
+
+**A full-stack personal-finance app for US users**: income, expenses, budgets, savings goals, debt and credit health, loan calculators and **AI financial guidance powered by Anthropic Claude**.
+
+![React Native](https://img.shields.io/badge/React_Native-20232A?logo=react&logoColor=61DAFB)
+![Expo](https://img.shields.io/badge/Expo-000020?logo=expo&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-000?logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)
+![Claude AI](https://img.shields.io/badge/AI-Anthropic_Claude-D97757?logo=anthropic&logoColor=white)
+
+</div>
 
 ## Features
 
@@ -24,6 +35,22 @@ A comprehensive personal finance mobile application for US users.
 | AI | Anthropic Claude |
 | Auth | JWT, bcrypt |
 
+## Architecture
+
+```mermaid
+flowchart LR
+  M[Expo / React Native app] -->|REST + JWT| S[Express API]
+  S --> DB[(MongoDB)]
+  S -->|budget, savings & loan prompts| C[Anthropic Claude API]
+```
+
+```
+client/src/screens/   Dashboard, Income, Expenses, Savings, Credit, CreditHabits, Loans, LoanApplication, Profile, AIAdviceModal…
+server/src/models/    User, Income, Expense, SavingsGoal, SavingsContribution, Debt, CreditHabit, LoanApplication, AILog
+server/src/routes/    auth, income, expenses, cashflow, savings, debts, credit, loans, ai, ref
+server/src/services/  aiService (Claude)
+```
+
 ## Getting Started
 
 ### Prerequisites
@@ -34,18 +61,13 @@ A comprehensive personal finance mobile application for US users.
 ### Installation
 
 ```bash
-# Install all dependencies
-npm run install-all
-
-# Or install individually:
+# Installs the root, server and client (via postinstall)
 npm install
-cd server && npm install
-cd ../client && npm install
 ```
 
 ### Environment Variables
 
-Set these in your environment or Replit Secrets:
+Set these in a `.env` file (or your host's secrets):
 
 | Variable | Description |
 |----------|-------------|
@@ -125,4 +147,8 @@ npm run client:web
 
 ## License
 
-Private - All rights reserved
+All rights reserved. The source is public for review and learning; please ask before reusing it.
+
+---
+
+Built by [Ambuj Sharma](https://ambujsharma.com) · [LinkedIn](https://www.linkedin.com/in/ambuj-sharma-213a7663/)
